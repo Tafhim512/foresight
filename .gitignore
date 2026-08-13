@@ -1,0 +1,59 @@
+# Python / backend
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Node / frontend
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+.eslintcache
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Runtime / local artifacts
+.uvicorn.*
+.uvicorn.err
+.uvicorn.out
+server.out
+server.err*
+fe.out
+fe.err*
+fe.log
+
+# Tooling / session state
+.kilo/
+.playwright-mcp/
+
+# Images / screenshots
+*.png
+live-*.png
+
+# Python cache compiled
+*.pyc

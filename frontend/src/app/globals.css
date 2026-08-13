@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #060b16;
+  --panel: #0e1626;
+  --panel-2: #131f33;
+  --border: #1f2c45;
+  --text: #e6edf7;
+  --muted: #8aa0c2;
+  --accent: #10b981;
+  --accent-2: #3b82f6;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --good: #34d399;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #243149;
+  border-radius: 6px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border p-4;
+    background: var(--panel);
+    border-color: var(--border);
+  }
+  .panel-2 {
+    background: var(--panel-2);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+  }
+  .btn:hover {
+    border-color: #34507e;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #04130c;
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .input {
+    @apply w-full rounded-lg px-3 py-2 text-sm;
+    background: #0a1322;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--accent-2);
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide;
+    color: var(--muted);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs;
+    background: #16233c;
+    border: 1px solid var(--border);
+  }
+  .badge-good {
+    color: var(--good);
+  }
+  .badge-bad {
+    color: var(--bad);
+  }
+  .stat {
+    @apply text-2xl font-semibold tabular-nums;
+  }
+  .nav-link {
+    @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition;
+    color: var(--muted);
+  }
+  .nav-link:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .nav-link.active {
+    color: var(--text);
+    background: #16233c;
+    border-left: 3px solid var(--accent);
+  }
+}
