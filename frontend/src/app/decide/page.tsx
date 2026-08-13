@@ -24,7 +24,7 @@ function fmtPct(v: number): string {
 }
 
 export default function DecidePage() {
-  const { currentBusinessId, businesses, setCurrentBusiness } = useApp();
+  const { currentBusinessId, businesses, setCurrentBusiness, refresh } = useApp();
   const [step, setStep] = useState<Step>("describe");
   const [question, setQuestion] = useState("");
   const [locations, setLocations] = useState<string[]>([]);
@@ -41,6 +41,14 @@ export default function DecidePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Auto-select the demo business so the user is never stuck on "select a business".
+  useEffect(() => {
+    if (!currentBusinessId && businesses.length) {
+      const demo = businesses.find((b) => b.is_demo) || businesses[0];
+      setCurrentBusiness(demo.id);
+    }
+  }, [currentBusinessId, businesses, setCurrentBusiness]);
+
   useEffect(() => {
     if (!currentBusinessId) return;
     api
@@ -53,18 +61,43 @@ export default function DecidePage() {
   }, [currentBusinessId]);
 
   async function interpret() {
-    if (!currentBusinessId || !question.trim()) return;
+    if (!currentBusinessId) {
+      // Fall back to the demo business instead of dead-ending.
+      const demo = businesses.find((b) => b.is_demo) || businesses[0];
+      if (demo) {
+        setCurrentBusiness(demo.id);
+      } else {
+        setError("No business is loaded. Loading the demo business…");
+        try {
+          await refresh();
+          const d = (await api.resetDemo());
+          await refresh();
+          setCurrentBusiness(d.id);
+        } catch {
+          setError("Could not load a business. Please select one from the sidebar.");
+          return;
+        }
+      }
+    }
+    if (!question.trim()) return;
     setError(null);
     setBusy(true);
+    const bid = currentBusinessId;
+    if (!bid) {
+      setError("No business selected. Please choose one from the sidebar.");
+      setBusy(false);
+      return;
+    }
     try {
       const interp = await api.interpret({
-        business_id: currentBusinessId,
+        business_id: bid,
         text: question,
       });
       if (!interp.understood || !interp.changes.length) {
+        // Recoverable: keep the user on the describe screen with examples.
         setError(
           interp.summary ||
-            "We could not turn that into a testable decision. Try one of the examples."
+            "We couldn't turn that into a testable decision. Try one of the examples below — or rephrase it as a clear action (open / add / increase / close)."
         );
         setBusy(false);
         return;
@@ -72,7 +105,7 @@ export default function DecidePage() {
       setInterpreted(interp);
       // Move straight to the assumption/review step.
       const prep = await api.prepareDecision({
-        business_id: currentBusinessId,
+        business_id: bid,
         question,
         decision_kind: "network_change",
         changes: interp.changes,
@@ -93,13 +126,14 @@ export default function DecidePage() {
   }
 
   async function runAnalysis() {
-    if (!currentBusinessId || !interpreted) return;
+    const bid = currentBusinessId;
+    if (!bid || !interpreted) return;
     setError(null);
     setBusy(true);
     setStep("running");
     try {
       const r = await api.analyzeDecision({
-        business_id: currentBusinessId,
+        business_id: bid,
         question,
         title: question || changeText.join(", "),
         decision_kind: "network_change",
@@ -143,7 +177,14 @@ export default function DecidePage() {
   }, [step, analysisId]);
 
   if (!currentBusinessId) {
-    return <div className="p-8 muted">Select a business to begin.</div>;
+    return (
+      <div className="p-8">
+        <div className="card max-w-md">
+          <h1 className="text-xl font-semibold">Loading your business…</h1>
+          <p className="muted mt-2 text-sm">If this hangs, select or reset the demo business from the sidebar.</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -176,7 +217,17 @@ export default function DecidePage() {
           />
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map((ex) => (
-              <button key={ex} className="chip" onClick={() => setQuestion(ex)} disabled={busy}>
+              <button
+                key={ex}
+                className="chip"
+                disabled={busy}
+                onClick={() => {
+                  setQuestion(ex);
+                  setStep("describe");
+                  // Auto-run the example so the user sees results immediately.
+                  setTimeout(() => interpret(), 0);
+                }}
+              >
                 {ex}
               </button>
             ))}
